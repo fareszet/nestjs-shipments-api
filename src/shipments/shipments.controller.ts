@@ -12,9 +12,9 @@ export class ShipmentsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.shipmentsService.findOne(id);
-  }
+findOne(@Param('id') id: string) {
+  return this.shipmentsService.findOne(id); // ✅ id is a string
+}
 
   @Post()
   create(@Body() dto: CreateShipmentDto) {

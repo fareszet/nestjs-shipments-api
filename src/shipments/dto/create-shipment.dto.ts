@@ -1,4 +1,4 @@
-import { IsString, IsNumber, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsBoolean } from 'class-validator';
 
 export class CreateShipmentDto {
   @IsString()
@@ -6,7 +6,7 @@ export class CreateShipmentDto {
 
   @IsOptional()
   @IsNumber()
-  weigh?: number;
+  weight?: number;
 
   @IsOptional()
   @IsBoolean()

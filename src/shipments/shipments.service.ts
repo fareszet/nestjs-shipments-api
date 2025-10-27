@@ -1,28 +1,41 @@
 import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Shipment, ShipmentDocument } from './shipment.schema';
 import { CreateShipmentDto } from './dto/create-shipment.dto';
-import { Shipment } from './interfaces/shipment.interface';
 
 @Injectable()
 export class ShipmentsService {
-  private shipments: Shipment[] = [];
-  private counter = 1;
+  constructor(@InjectModel(Shipment.name) private shipmentModel: Model<ShipmentDocument>) {}
 
-  findAll(): Shipment[] {
-    return this.shipments;
+  async findAll(): Promise<Shipment[]> {
+    return this.shipmentModel.find().exec();
   }
 
-  findOne(id: number): Shipment | undefined {
-    return this.shipments.find(s => s.number === id);
+  async findOne(id: string): Promise<Shipment | null> {
+    return this.shipmentModel.findById(id).exec();
   }
 
-  create(dto: CreateShipmentDto): Shipment {
-    const newShipment: Shipment = {
-      number: this.counter++,
-      orderId: dto.orderId,
-      weigh: dto.weigh ?? null,
-      isAvailable: dto.isAvailable ?? true,
-    };
-    this.shipments.push(newShipment);
-    return newShipment;
-  }
+  async create(dto: CreateShipmentDto): Promise<Shipment> {
+  
+  const lastShipment = await this.shipmentModel
+    .findOne()
+    .sort({ number: -1 })
+    .exec();
+
+  
+  const lastNumber = lastShipment?.number ?? 0;
+  const nextNumber = typeof lastNumber === 'number' ? lastNumber + 1 : 1;
+
+  
+  const createdShipment = new this.shipmentModel({
+    orderId: dto.orderId,
+    weight: dto.weight,
+    isAvailable: dto.isAvailable ?? true,
+    number: nextNumber,
+  });
+
+  return createdShipment.save();
+}
+
 }
